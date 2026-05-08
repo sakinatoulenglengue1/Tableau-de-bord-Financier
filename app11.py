@@ -6,12 +6,7 @@ import plotly.graph_objects as go
 import time
 
 
-@st.cache_data(ttl=900)
-def get_data(ticker, period):
-    stock = yf.Ticker(ticker)
-    hist = stock.history(period=period)
-    info = stock.info
-    return hist, info
+
 # MOT DE PASSE SECRET
 MOT_DE_PASSE_SECRET = "finance2026"
 
@@ -87,6 +82,22 @@ st.markdown("""
 st.title("📊 TABLEAU DE BORD - Yahoo Finance")
 st.write(f"Bienvenue, {st.session_state['prenom']} {st.session_state['nom']} 👋")
 
+# RECUPERATION DES DONNEES
+def get_data(tickers, period):
+    data = {}
+    for ticker in tickers:
+        try:
+            stock = yf.Ticker(ticker)
+            hist = stock.history(period=period)
+            info = stock.info
+            data[ticker] = {"hist": hist, "info": info}
+            time.sleep(0.5)
+        except Exception as e:
+            st.warning(f"Erreur pour {ticker} : {e}")
+    return data
+ 
+
+ 
 # SIDEBAR FILTRES
 st.sidebar.header("🔄 Contrôle")
 
